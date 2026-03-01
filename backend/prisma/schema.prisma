@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Category {
+  HOUSING_JUSTICE
+  CLIMATE_ACTION
+  DIGITAL_RIGHTS
+  PUBLIC_HEALTH
+  LABOR_RIGHTS
+  EDUCATION_ACCESS
+  INFRASTRUCTURE
+  CIVIC_SENSE
+}
+
+enum CampaignStatus {
+  COLLECTING_SIGNATURES
+  COMMUNITY_VOTING
+  VOLUNTEER_ONBOARDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  googleId    String?  @unique
+  displayName String
+  avatarUrl   String?
+  role        UserRole @default(USER)
+  authorRole  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  issues   Issue[]
+  comments Comment[]
+
+  @@map("users")
+}
+
+model Issue {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  summary         String
+  body            String[]
+  category        Category
+  location        String
+  readTimeMinutes Int      @default(5)
+  publishedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  metricSupports Int @default(0)
+  metricShares   Int @default(0)
+
+  tags          String[]
+  evidenceLinks EvidenceLink[]
+  comments      Comment[]
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  campaigns Campaign[]
+
+  @@map("issues")
+}
+
+model EvidenceLink {
+  id      String @id @default(cuid())
+  label   String
+  url     String
+  issueId String
+  issue   Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@map("evidence_links")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  upvotes   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  issueId  String
+  issue    Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  @@map("comments")
+}
+
+model Campaign {
+  id        String         @id @default(cuid())
+  title     String
+  city      String
+  category  Category
+  status    CampaignStatus @default(COLLECTING_SIGNATURES)
+  goal      Int
+  pledges   Int            @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  issueId String?
+  issue   Issue?  @relation(fields: [issueId], references: [id])
+
+  @@map("campaigns")
+}

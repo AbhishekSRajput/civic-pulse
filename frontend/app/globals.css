@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Light theme tokens ──────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  --color-accent:         #0d9488;
+  --color-accent-light:   #f0fdfa;
+  --color-accent-hover:   #0f766e;
+  --color-surface:        #ffffff;
+  --color-surface-alt:    #f9fafb;
+  --color-border:         #e5e7eb;
+  --color-text-primary:   #090909;
+  --color-text-secondary: #4b5563;
+  --color-text-muted:     #9ca3af;
+  --navbar-height:        56px;
+  --font-ui:   "Space Grotesk", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-body: "Merriweather", "Palatino Linotype", "Book Antiqua", serif;
+}
+
+/* ── Dark theme tokens (browser preference) ──────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-accent-light:   #042f2e;   /* teal-950 */
+    --color-surface:        #27272a;   /* zinc-800 — card bg */
+    --color-surface-alt:    #18181b;   /* zinc-900 — page bg */
+    --color-border:         #3f3f46;   /* zinc-700 */
+    --color-text-primary:   #f4f4f5;   /* zinc-100 */
+    --color-text-secondary: #a1a1aa;   /* zinc-400 */
+    --color-text-muted:     #71717a;   /* zinc-500 */
+  }
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  body {
+    background-color: var(--color-surface-alt);
+    color: var(--color-text-primary);
+    font-family: var(--font-ui);
+    @apply antialiased m-0;
+  }
+}
+
+/* ── Component utilities ─────────────────────────────────────────────────── */
+@layer components {
+  /* Card surface */
+  .cp-card {
+    @apply bg-white border border-gray-200 rounded-md
+           dark:bg-zinc-800 dark:border-zinc-700;
+  }
+
+  .cp-card-hover {
+    @apply hover:border-gray-300 hover:shadow-sm transition-all duration-150
+           dark:hover:border-zinc-600 dark:hover:shadow-none;
+  }
+
+  /* Article body prose */
+  .cp-prose {
+    font-family: var(--font-body);
+    @apply text-[17px] leading-8 text-gray-700
+           dark:text-zinc-300;
+  }
+
+  /* Tag links (#tag style) */
+  .cp-tag {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-sm text-gray-500
+           hover:text-teal-600 hover:bg-teal-50 transition-colors duration-100
+           dark:text-zinc-400 dark:hover:text-teal-400 dark:hover:bg-teal-950;
+  }
+
+  /* Sidebar nav links */
+  .cp-nav-link {
+    @apply flex items-center gap-2 px-3 py-2 rounded-md text-gray-700
+           hover:bg-gray-100 hover:text-gray-900 text-sm font-medium transition-colors duration-100
+           dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100;
+  }
+
+  .cp-nav-link-active {
+    @apply bg-teal-50 text-teal-700 font-bold border-l-2 border-teal-600 rounded-l-none
+           dark:bg-teal-950 dark:text-teal-400 dark:border-teal-500;
+  }
+
+  /* Reaction buttons (detail page left rail) */
+  .cp-reaction {
+    @apply flex flex-col items-center gap-1 p-2 rounded-full text-gray-400
+           hover:text-teal-600 hover:bg-teal-50 transition-colors duration-100 cursor-pointer
+           dark:text-zinc-500 dark:hover:text-teal-400 dark:hover:bg-teal-950;
+  }
+
+  /* Hide scrollbar */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Stagger-in entrance animation ──────────────────────────────────────── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-in > * {
+  animation: rise 0.45s ease-out both;
+}
+
+.stagger-in > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger-in > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger-in > *:nth-child(4) { animation-delay: 0.18s; }
+.stagger-in > *:nth-child(5) { animation-delay: 0.24s; }
+.stagger-in > *:nth-child(6) { animation-delay: 0.30s; }
